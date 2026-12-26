@@ -3,181 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IT PMO — Kanban Board (Training Demo)</title>
+<title>IT PMO — Portfolio Flight Deck (Training Demo)</title>
 <style>
-/* ===== Design tokens ===== */
+/* ===== Design tokens: portfolio flight deck ===== */
 :root {
-  --blue-900: #0a2547;
-  --blue-700: #134b8a;
-  --blue-600: #1d63b0;
-  --blue-100: #dbe8f8;
-  --blue-50: #f0f5fc;
-  --white: #ffffff;
-  --text: #15233a;
-  --muted: #52617a;
-  --border: #cbd6e6;
-
-  --critical: #c62828;
-  --high: #e09100;
-  --medium: #1d63b0;
-  --low: #7b8494;
-  --danger: #b3261e;
-  --danger-bg: #fdecea;
-  --success: #1b6e3c;
-  --warning-bg: #fff4d6;
-
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --radius: 8px;
+  color-scheme: dark;
+  --field: #081a3c; --hull: #0e2654; --well: #0a1f47; --line: #2a4a86;
+  --ice: #e6f0ff; --muted: #9db4dc; --cyan: #4cc9f0;
+  --critical: #d9365a; --high: #b08c00; --medium: #3d8bff; --low: #8a93a8;
+  --s-backlog: #c4569c; --s-progress: #2b9fd9; --s-blocked: #cf7422; --s-done: #1f9e6e;
+  --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.5rem;
+  --cut: 14px;
+  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
 }
-
-/* ===== Base ===== */
 * { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  color: var(--text);
-  background: var(--blue-50);
-}
+body { margin: 0; font: .9375rem/1.45 "Segoe UI", system-ui, sans-serif; color: var(--ice);
+  background: linear-gradient(rgba(76,201,240,.06) 1px, transparent 1px) 0 0 / 100% 48px,
+    linear-gradient(90deg, rgba(76,201,240,.06) 1px, transparent 1px) 0 0 / 48px 100%, var(--field); }
 h1, h2, h3, p { margin: 0; }
+h1, h2, h3, .big { font-family: var(--display); }
 button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--blue-600); outline-offset: 2px; }
-.visually-hidden {
-  position: absolute; width: 1px; height: 1px;
-  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-}
-
-/* ===== Buttons and inputs ===== */
-.btn {
-  cursor: pointer;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--white);
-}
-.btn:hover { background: var(--blue-100); }
-.btn-primary { background: var(--blue-700); border-color: var(--blue-700); color: var(--white); font-weight: 600; }
-.btn-primary:hover { background: var(--blue-600); }
-.btn:disabled { cursor: progress; opacity: 0.65; }
-.btn-small { padding: var(--space-1) var(--space-2); font-size: 0.8125rem; }
-input, select, textarea {
-  width: 100%;
-  padding: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--white);
-}
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btn { cursor: pointer; padding: var(--space-2) var(--space-3); border: 1px solid var(--line); background: var(--well); }
+.btn:hover { border-color: var(--cyan); }
+.btn-primary { background: var(--cyan); border-color: var(--cyan); color: #04122c; font-weight: 700; }
+.btn:disabled { cursor: progress; opacity: .65; }
+.btn-small { padding: var(--space-1) var(--space-2); font-size: .8125rem; }
+.btn[aria-pressed="true"] { background: var(--cyan); border-color: var(--cyan); color: #04122c; font-weight: 700; }
+input:not([type=checkbox]), select, textarea { width: 100%; padding: var(--space-2); border: 1px solid var(--line); background: var(--well); }
 textarea { resize: vertical; }
-label { display: block; font-size: 0.8125rem; font-weight: 600; margin-bottom: var(--space-1); }
+label { display: block; font-size: .8125rem; font-weight: 600; margin-bottom: var(--space-1); color: var(--muted); }
 
-/* ===== Header and summary strip ===== */
-header { background: var(--blue-900); color: var(--white); padding: var(--space-4) var(--space-5); }
+/* ===== Header ===== */
+header { padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); background: rgba(8,26,60,.85); }
 .header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.wordmark { font-size: 1.375rem; letter-spacing: 0.04em; }
-.tagline { color: var(--blue-100); font-size: 0.8125rem; }
-header .btn-primary { background: var(--white); border-color: var(--white); color: var(--blue-900); }
-header .btn-primary:hover { background: var(--blue-100); }
-header :focus-visible { outline-color: var(--white); }
-.summary { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); padding: 0; list-style: none; }
-.summary li { padding: var(--space-1) var(--space-3); border-radius: var(--radius); background: rgba(255, 255, 255, 0.12); }
-.summary strong { margin-left: var(--space-1); }
-.summary li.summary-overdue.has-overdue { background: var(--danger); }
+.wordmark { font-size: 2.25rem; font-weight: 700; font-stretch: condensed; letter-spacing: .02em; line-height: 1; }
+.tagline { color: var(--muted); font-size: .8125rem; margin-top: var(--space-1); }
+.summary { display: flex; flex-wrap: wrap; gap: var(--space-5); margin: var(--space-3) 0 0; padding: 0; list-style: none; color: var(--muted); }
+.summary strong { margin-left: var(--space-2); font: 700 1.5rem var(--display); color: var(--ice); }
+.summary li.has-overdue strong { color: var(--critical); }
 
-/* ===== Page layout ===== */
+/* ===== Deck: budget and breakdown ===== */
+.deck { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-4); padding: var(--space-4) var(--space-5) 0; }
+.pod { min-width: 0; padding: var(--space-4); background: var(--hull); border-top: 2px solid var(--cyan);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+.pod h2 { font-size: 1.25rem; }
+.pod-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); }
+.note { color: var(--muted); font-size: .8125rem; }
+.big { font-size: 2.5rem; font-weight: 700; line-height: 1.1; }
+.fuel { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 9rem; gap: var(--space-3); align-items: center; width: 100%; text-align: left; cursor: pointer; padding: var(--space-2); border: 1px solid transparent; background: none; }
+.fuel:hover, .fuel[aria-pressed="true"] { border-color: var(--cyan); background: var(--well); }
+.gauge { position: relative; display: flex; gap: 2px; height: 18px; background: var(--well); }
+.gauge::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(5% - 2px), var(--hull) calc(5% - 2px) 5%); }
+.seg-spent { background: var(--cyan); }
+.seg-committed { background: repeating-linear-gradient(135deg, var(--medium) 0 4px, #1d4f9e 4px 8px); }
+.fuel .figure { text-align: right; font: 600 1rem var(--display); }
+.over { color: var(--critical); font-weight: 700; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); font-size: .8125rem; color: var(--muted); padding: 0; }
+.key { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.toggle { display: flex; gap: var(--space-1); }
+.bar-row { display: grid; grid-template-columns: 6rem minmax(0, 1fr) 2rem; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+.stack { display: flex; gap: 2px; height: 28px; }
+.stack button { min-width: 1.5rem; border: 0; padding: 0; cursor: pointer; color: #04122c; font-weight: 700; }
+.stack button:hover, .stack button[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--ice); }
+.burn { margin-top: var(--space-4); position: relative; }
+.burn svg { display: block; width: 100%; }
+.burn text { fill: var(--muted); font-size: 11px; }
+#burn-read { min-height: 1.3em; }
+details { margin-top: var(--space-3); font-size: .8125rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: var(--space-1) var(--space-2); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+.table-wrap { overflow-x: auto; }
+
+/* ===== Page layout and Add Task panel ===== */
 .layout { display: flex; align-items: flex-start; gap: var(--space-4); padding: var(--space-4) var(--space-5); }
 .content { flex: 1; min-width: 0; }
-
-/* ===== Add Task sidebar ===== */
-.panel {
-  flex: 0 0 300px;
-  padding: var(--space-4);
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
+.panel { flex: 0 0 300px; padding: var(--space-4); background: var(--hull); border: 1px solid var(--cyan); }
 .panel[hidden] { display: none; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3); }
-.panel h2 { font-size: 1.0625rem; }
 .field { margin-bottom: var(--space-3); }
-.field-error { color: var(--danger); font-size: 0.8125rem; min-height: 0; }
-[aria-invalid="true"] { border-color: var(--danger); }
-.hint { color: var(--muted); font-size: 0.75rem; margin-top: var(--space-3); }
+.field-error { color: var(--critical); font-size: .8125rem; }
+[aria-invalid="true"] { border-color: var(--critical); }
+.hint { color: var(--muted); font-size: .75rem; margin-top: var(--space-3); }
 .panel .btn-primary { width: 100%; }
-
-/* ===== Filter bar ===== */
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-3); }
-.filters > div { flex: 1 1 170px; }
-.reset-note { color: var(--muted); font-size: 0.8125rem; margin-bottom: var(--space-3); }
+.filters > div { flex: 1 1 150px; }
+.board-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-3); }
+.check { display: flex; gap: var(--space-2); align-items: center; margin: 0; }
+.reset-note { color: var(--muted); font-size: .8125rem; }
 
-/* ===== Board and columns ===== */
+/* ===== Board ===== */
 .board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
-.column {
-  display: flex; flex-direction: column;
-  min-height: 240px;
-  padding: var(--space-2);
-  background: var(--blue-100);
-  border: 2px dashed transparent;
-  border-radius: var(--radius);
-}
-.column.drop-target { border-color: var(--blue-700); background: #c3d9f4; }
-.column-head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-1) var(--space-2) var(--space-3); }
-.column-head h2 { font-size: 0.9375rem; color: var(--blue-900); }
-.badge-count { min-width: 1.75rem; padding: 0 var(--space-2); text-align: center; border-radius: 999px; background: var(--blue-700); color: var(--white); font-size: 0.8125rem; font-weight: 700; }
+.column { --tone: var(--s-backlog); display: flex; flex-direction: column; min-height: 240px; padding: var(--space-2); background: rgba(14,38,84,.7); border: 2px dashed transparent; border-top: 4px solid var(--tone); }
+.column[data-status="In Progress"] { --tone: var(--s-progress); }
+.column[data-status="Blocked"] { --tone: var(--s-blocked); }
+.column[data-status="Done"] { --tone: var(--s-done); }
+.column.drop-target { border-color: var(--cyan); background: #143a7a; }
+.column-head { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-1) var(--space-2) var(--space-3); }
+.column-head h2 { font-size: 1.125rem; }
+.badge-count { font: 700 1.5rem var(--display); }
 .card-list { flex: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
-.empty { color: var(--muted); font-size: 0.8125rem; text-align: center; padding: var(--space-4) 0; }
-
-/* ===== Cards ===== */
-.card {
-  padding: var(--space-3);
-  background: var(--white);
-  border: 1px solid var(--border);
-  border-left: 5px solid var(--low);
-  border-radius: var(--radius);
-  cursor: grab;
-  overflow-wrap: anywhere;
-}
-.card.dragging { opacity: 0.5; }
-.card.priority-critical { border-left-color: var(--critical); }
-.card.priority-high { border-left-color: var(--high); }
-.card.priority-medium { border-left-color: var(--medium); }
-.card.priority-low { border-left-color: var(--low); }
+.empty { color: var(--muted); font-size: .8125rem; text-align: center; padding: var(--space-4) 0; }
+.group-head { font: 600 .875rem var(--display); color: var(--muted); padding-top: var(--space-1); }
+.card { --edge: var(--low); padding: var(--space-3); background: var(--well); border: 1px solid var(--line); border-left: 5px solid var(--edge); cursor: grab; overflow-wrap: anywhere;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+.card.dragging { opacity: .5; }
+.card.priority-critical { --edge: var(--critical); }
+.card.priority-high { --edge: var(--high); }
+.card.priority-medium { --edge: var(--medium); }
 .card-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); }
-.task-id { font-family: ui-monospace, Consolas, monospace; font-size: 0.75rem; color: var(--muted); }
-.card h3 { font-size: 0.9375rem; margin: var(--space-1) 0 var(--space-2); }
-.meta { font-size: 0.8125rem; color: var(--muted); }
+.task-id { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.card h3 { font-size: 1rem; font-weight: 600; margin: var(--space-1) 0 var(--space-2); }
+.meta { font-size: .8125rem; color: var(--muted); }
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: var(--space-2) 0; }
-.pill { padding: 0 var(--space-2); border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-.pill-critical { background: var(--critical); color: var(--white); }
-.pill-high { background: #ffd47a; color: #3d2800; }
-.pill-medium { background: var(--medium); color: var(--white); }
-.pill-low { background: #e3e6eb; color: #2f3745; }
-.tag { padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 0.75rem; background: var(--blue-50); }
-.overdue { padding: 0 var(--space-2); border: 1px solid #e8a29d; border-radius: var(--radius); font-size: 0.75rem; font-weight: 700; color: var(--danger); background: var(--danger-bg); }
+.pill { padding: 0 var(--space-2); font-size: .75rem; font-weight: 700; color: #04122c; }
+.pill-critical { background: var(--critical); }
+.pill-high { background: var(--high); }
+.pill-medium { background: var(--medium); }
+.pill-low { background: var(--low); }
+.tag, .overdue { padding: 0 var(--space-2); border: 1px solid var(--line); font-size: .75rem; }
+.overdue { border-color: var(--critical); color: #ffb3b9; font-weight: 700; }
 .card-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-2); }
-.icon-btn { cursor: pointer; border: 0; background: transparent; font-size: 1.25rem; line-height: 1; padding: 0 var(--space-1); color: var(--muted); border-radius: 4px; }
-.icon-btn:hover { color: var(--danger); background: var(--danger-bg); }
-.confirm { display: flex; align-items: center; gap: var(--space-1); font-size: 0.8125rem; font-weight: 600; color: var(--danger); }
+.icon-btn { cursor: pointer; border: 0; background: transparent; font-size: 1.25rem; line-height: 1; padding: 0 var(--space-2) 0 var(--space-1); margin-right: var(--space-2); color: var(--muted); }
+.icon-btn:hover { color: var(--critical); }
+.confirm { display: flex; align-items: center; gap: var(--space-1); font-size: .8125rem; font-weight: 600; margin-right: var(--space-3); }
 
 /* ===== Toasts ===== */
 .toasts { position: fixed; right: var(--space-4); bottom: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); max-width: min(360px, calc(100vw - 2rem)); z-index: 10; }
-.toast { padding: var(--space-3) var(--space-4); border-radius: var(--radius); box-shadow: 0 6px 20px rgba(10, 37, 71, 0.25); background: var(--white); border-left: 6px solid var(--blue-700); }
-.toast-success { border-left-color: var(--success); }
-.toast-warning { border-left-color: var(--high); background: var(--warning-bg); }
+.toast { padding: var(--space-3) var(--space-4); background: var(--hull); border: 1px solid var(--line); border-left: 6px solid var(--cyan); }
+.toast-success { border-left-color: var(--s-done); }
+.toast-warning { border-left-color: var(--high); }
 
-/* ===== Responsive ===== */
 @media (max-width: 1100px) {
+  .deck { grid-template-columns: minmax(0, 1fr); }
   .layout { flex-direction: column; align-items: stretch; }
   .panel { flex: none; }
 }
 @media (max-width: 767.98px) {
-  header, .layout { padding-left: var(--space-3); padding-right: var(--space-3); }
+  header, .layout, .deck { padding-left: var(--space-3); padding-right: var(--space-3); }
   .board { grid-template-columns: minmax(0, 1fr); }
   .column { min-height: 0; }
+  .fuel { grid-template-columns: minmax(0, 1fr) auto; }
+  .fuel .gauge { grid-column: 1 / -1; order: 3; }
 }
 </style>
 </head>
@@ -188,12 +157,40 @@ header :focus-visible { outline-color: var(--white); }
   <div class="header-row">
     <div>
       <h1 class="wordmark">IT PMO</h1>
-      <p class="tagline">Project Kanban board · Internal demo and training tool · Fictitious data</p>
+      <p class="tagline">Portfolio flight deck. An internal demo and training tool with fictitious data.</p>
     </div>
     <button type="button" class="btn btn-primary" id="toggle-form" aria-expanded="false" aria-controls="task-panel">+ Add Task</button>
   </div>
   <ul class="summary" id="summary" aria-label="Board summary"></ul>
 </header>
+
+<!-- ===== Flight deck: budget tracking and task breakdown ===== -->
+<div class="deck">
+  <section class="pod" aria-labelledby="budget-title">
+    <div class="pod-head"><h2 id="budget-title">Budget by project</h2><p class="note">FY sample figures. Select a project to filter the board.</p></div>
+    <p><span class="big" id="budget-left"></span> <span class="note" id="budget-note"></span></p>
+    <div id="fuel"></div>
+    <ul class="legend"><li><span class="key seg-spent"></span>Spent</li><li><span class="key seg-committed"></span>Committed by open tasks and contracts</li><li><span class="key" style="background:var(--well);border:1px solid var(--line)"></span>Remaining</li></ul>
+    <details><summary>Budget table</summary><div class="table-wrap" id="budget-table"></div></details>
+  </section>
+  <section class="pod" aria-labelledby="mix-title">
+    <div class="pod-head">
+      <h2 id="mix-title">Task breakdown</h2>
+      <div class="toggle" role="group" aria-label="Group tasks by">
+        <button type="button" class="btn btn-small" data-group="status">By status</button>
+        <button type="button" class="btn btn-small" data-group="priority">By priority</button>
+      </div>
+    </div>
+    <div id="mix"></div>
+    <ul class="legend" id="mix-legend"></ul>
+    <div class="burn">
+      <div class="pod-head"><h2>Spend against plan</h2></div>
+      <div id="burn" tabindex="0" aria-label="Cumulative spend against plan for the last 12 months. Use left and right arrow keys to read values."></div>
+      <p class="note" id="burn-read" aria-live="polite"></p>
+      <ul class="legend"><li><span class="key" style="background:var(--cyan)"></span>Actual spend</li><li><span class="key" style="background:var(--high)"></span>Plan (dashed)</li></ul>
+    </div>
+  </section>
+</div>
 
 <div class="layout">
 
@@ -240,6 +237,11 @@ header :focus-visible { outline-color: var(--white); }
         <p class="field-error" id="dueDate-error"></p>
       </div>
       <div class="field">
+        <label for="cost">Estimated cost (S$ thousands)</label>
+        <input type="number" id="cost" name="cost" min="0" max="10000" step="1" value="0" aria-describedby="cost-error">
+        <p class="field-error" id="cost-error"></p>
+      </div>
+      <div class="field">
         <label for="status">Status</label>
         <select id="status" name="status" aria-describedby="status-error"></select>
         <p class="field-error" id="status-error"></p>
@@ -265,11 +267,18 @@ header :focus-visible { outline-color: var(--white); }
           <label for="filter-priority">Priority</label>
           <select id="filter-priority" name="priority"></select>
         </div>
+        <div>
+          <label for="filter-status">Status</label>
+          <select id="filter-status" name="status"></select>
+        </div>
         <button type="reset" class="btn">Clear filters</button>
       </form>
     </section>
 
-    <p class="reset-note">ⓘ Demo mode: nothing is saved. Refreshing the page resets the board to the sample tasks.</p>
+    <div class="board-tools">
+      <p class="reset-note">ⓘ Demo mode: nothing is saved. Refreshing the page resets the board to the sample tasks.</p>
+      <label class="check"><input type="checkbox" id="group-cards"> Group cards by priority</label>
+    </div>
 
     <!-- ===== Kanban board ===== -->
     <section class="board" id="board" aria-label="Kanban board"></section>
@@ -302,7 +311,8 @@ const CATEGORIES = ["Application Development", "Infrastructure", "Cybersecurity"
 /* ===== State: the single source of truth (memory only) ===== */
 const state = {
   tasks: [],
-  filters: { project: "", assignee: "", priority: "" },
+  filters: { project: "", assignee: "", priority: "", status: "" },
+  view: { groupBy: "status", groupCards: false },
   ui: { confirmDeleteId: null, moveMenuId: null, sending: false },
   nextId: 1
 };
@@ -347,28 +357,29 @@ function findTask(id) {
 /* ===== Seed data ===== */
 function seedTasks() {
   const seeds = [
-    ["Migrate FX pricing service to AWS", "Infrastructure & Cloud", "Infrastructure", "Priya Raman", "High", 30, "Backlog"],
-    ["Retire legacy MIS reporting extracts", "Data & Analytics", "Data", "Daniel Ong", "Low", 60, "Backlog"],
-    ["UAT sign-off for mobile onboarding release 4.2", "Digital Channels", "Application Development", "Mei Lin Tan", "Critical", 5, "In Progress"],
-    ["Core ledger batch performance tuning", "Core Banking Upgrade", "Application Development", "Arjun Nair", "Medium", -3, "In Progress"],
-    ["Patch CVE-2025-XXXX on branch teller VDI", "Cybersecurity Uplift", "Cybersecurity", "Farah Aziz", "Critical", -2, "Blocked"],
-    ["Renew card-processing vendor support contract", "Vendor Management", "Vendor", "Kelvin Goh", "High", 12, "Blocked"],
-    ["Complete technology risk access recertification", "Cybersecurity Uplift", "Compliance", "Siti Rahman", "Medium", -10, "Done"],
-    ["Decommission end-of-life file servers", "Infrastructure & Cloud", "Infrastructure", "Marcus Lee", "Low", -20, "Done"]
+    ["Migrate FX pricing service to AWS", "Infrastructure & Cloud", "Infrastructure", "Priya Raman", "High", 30, "Backlog", 180],
+    ["Retire legacy MIS reporting extracts", "Data & Analytics", "Data", "Daniel Ong", "Low", 60, "Backlog", 60],
+    ["UAT sign-off for mobile onboarding release 4.2", "Digital Channels", "Application Development", "Mei Lin Tan", "Critical", 5, "In Progress", 140],
+    ["Core ledger batch performance tuning", "Core Banking Upgrade", "Application Development", "Arjun Nair", "Medium", -3, "In Progress", 220],
+    ["Patch CVE-2025-XXXX on branch teller VDI", "Cybersecurity Uplift", "Cybersecurity", "Farah Aziz", "Critical", -2, "Blocked", 90],
+    ["Renew card-processing vendor support contract", "Vendor Management", "Vendor", "Kelvin Goh", "High", 12, "Blocked", 310],
+    ["Complete technology risk access recertification", "Cybersecurity Uplift", "Compliance", "Siti Rahman", "Medium", -10, "Done", 70],
+    ["Decommission end-of-life file servers", "Infrastructure & Cloud", "Infrastructure", "Marcus Lee", "Low", -20, "Done", 45]
   ];
-  return seeds.map(([title, project, category, assignee, priority, offset, status]) => ({
+  return seeds.map(([title, project, category, assignee, priority, offset, status, cost]) => ({
     id: nextTaskId(), title, description: "", project, category, assignee, priority,
-    dueDate: daysFromToday(offset), status
+    dueDate: daysFromToday(offset), status, cost
   }));
 }
 
 /* ===== Rendering ===== */
 function applyFilters(tasks) {
-  const { project, assignee, priority } = state.filters;
+  const { project, assignee, priority, status } = state.filters;
   const needle = assignee.trim().toLowerCase();
   return tasks.filter((task) =>
     (!project || task.project === project) &&
     (!priority || task.priority === priority) &&
+    (!status || task.status === status) &&
     (!needle || task.assignee.toLowerCase().includes(needle)));
 }
 
@@ -398,6 +409,7 @@ function renderCard(task) {
         <p class="meta">${escapeHtml(task.project)}</p>
         <p class="meta"><span aria-hidden="true">👤</span> <span class="visually-hidden">Assignee:</span>${escapeHtml(task.assignee)}</p>
         <p class="meta"><span aria-hidden="true">📅</span> Due ${escapeHtml(formatDate(task.dueDate))}</p>
+        <p class="meta">Estimated ${money(task.cost)}</p>
         <div class="tags">
           <span class="pill pill-${priority}">${escapeHtml(task.priority)}</span>
           <span class="tag">${escapeHtml(task.category)}</span>
@@ -437,10 +449,13 @@ function renderBoard(focus) {
     const tasks = visible.filter((task) => task.status === column.dataset.status);
     column.querySelector(".badge-count").textContent = tasks.length;
     column.querySelector(".card-list").innerHTML = tasks.length
-      ? tasks.map(renderCard).join("")
+      ? (state.view.groupCards ? renderGrouped(tasks) : tasks.map(renderCard).join(""))
       : '<li class="empty">No tasks</li>';
   });
   renderSummary();
+  renderBudget();
+  renderMix();
+  renderBurn();
 
   if (focus) {
     const card = [...document.querySelectorAll(".card")].find((el) => el.dataset.id === focus.id);
@@ -598,6 +613,7 @@ async function notifyNewTask(task) {
         Assignee: task.assignee,
         Priority: task.priority,
         "Due Date": task.dueDate,
+        "Estimated Cost (S$ thousands)": task.cost,
         Status: task.status,
         "Submitted At": new Date().toISOString()
       })
@@ -613,7 +629,7 @@ async function notifyNewTask(task) {
 }
 
 /* ===== Add Task form ===== */
-const FIELDS = ["title", "description", "project", "category", "assignee", "priority", "dueDate", "status"];
+const FIELDS = ["title", "description", "project", "category", "assignee", "priority", "dueDate", "cost", "status"];
 
 function readForm(form) {
   return Object.fromEntries(FIELDS.map((name) => [name, form.elements[name].value.trim()]));
@@ -630,6 +646,7 @@ function validateTask(data) {
   if (!PRIORITIES.includes(data.priority)) errors.priority = "Choose a priority.";
   if (!data.dueDate) errors.dueDate = "Enter a due date.";
   else if (data.dueDate < daysFromToday(0)) errors.dueDate = "Due date cannot be in the past.";
+  if (!(Number(data.cost) >= 0 && Number(data.cost) <= 10000)) errors.cost = "Enter a cost from 0 to 10000.";
   if (!STATUSES.includes(data.status)) errors.status = "Choose a status.";
   return errors;
 }
@@ -662,7 +679,7 @@ async function handleSubmit(event) {
 
   // Optimistic UI: the card appears before the network call completes
   setSending(true);
-  const task = addTask(data);
+  const task = addTask({ ...data, cost: Number(data.cost) });
   form.reset();
   const hidden = applyFilters([task]).length === 0;
   showToast(`${task.id} added${hidden ? " (hidden by current filters)" : ""}`, "success");
@@ -682,6 +699,146 @@ function toggleForm(open) {
   $("#toggle-form").setAttribute("aria-expanded", String(open));
   if (open) $("#title").focus();
   else $("#toggle-form").focus();
+}
+
+/* ===== Budget data (fictitious, S$ thousands) ===== */
+const BUDGETS = {                       // [approved budget, already spent, contracted]
+  "Core Banking Upgrade": [4200, 3150, 420], "Digital Channels": [2600, 1720, 380],
+  "Cybersecurity Uplift": [1900, 1410, 260], "Data & Analytics": [1500, 690, 210],
+  "Infrastructure & Cloud": [3100, 2480, 390], "Vendor Management": [900, 610, 120]
+};
+const PRIORITY_TONE = { Critical: "--critical", High: "--high", Medium: "--medium", Low: "--low" };
+const STATUS_TONE = { Backlog: "--s-backlog", "In Progress": "--s-progress", Blocked: "--s-blocked", Done: "--s-done" };
+const money = (k) => (Math.abs(k) >= 1000 ? `S$${(k / 1000).toFixed(2)}M` : `S$${Math.round(k)}k`);
+
+// Done tasks count as spent; open tasks count as committed
+function projectBudget(project) {
+  const [budget, paid, contracted] = BUDGETS[project];
+  const sum = (done) => state.tasks.filter((t) => t.project === project && (t.status === "Done") === done)
+    .reduce((total, t) => total + t.cost, 0);
+  const spent = paid + sum(true), committed = contracted + sum(false);
+  return { project, budget, spent, committed, left: budget - spent - committed };
+}
+
+function renderBudget() {
+  const rows = PROJECTS.map(projectBudget);
+  const total = (key) => rows.reduce((sum, r) => sum + r[key], 0);
+  $("#budget-left").textContent = money(total("left"));
+  $("#budget-note").textContent = `left of ${money(total("budget"))} approved, ${Math.round((total("spent") / total("budget")) * 100)}% spent`;
+  const focused = document.activeElement.dataset ? document.activeElement.dataset.project : null;
+  $("#fuel").innerHTML = rows.map((r) => {
+    const scale = Math.max(r.budget, r.spent + r.committed);
+    const note = r.left < 0 ? `<span class="over">⚠ ${money(-r.left)} over</span>` : `${money(r.left)} left`;
+    return `<button type="button" class="fuel" data-project="${escapeHtml(r.project)}" aria-pressed="${state.filters.project === r.project}"
+      title="Spent ${money(r.spent)}, committed ${money(r.committed)}, budget ${money(r.budget)}">
+      <span>${escapeHtml(r.project)}</span>
+      <span class="gauge" aria-hidden="true"><span class="seg-spent" style="width:${(r.spent / scale) * 100}%"></span><span class="seg-committed" style="width:${(r.committed / scale) * 100}%"></span></span>
+      <span class="figure">${note}</span></button>`;
+  }).join("");
+  if (focused) [...document.querySelectorAll(".fuel")].find((b) => b.dataset.project === focused)?.focus({ preventScroll: true });
+  $("#budget-table").innerHTML = `<table><thead><tr><th>Project</th><th>Budget</th><th>Spent</th><th>Committed</th><th>Remaining</th></tr></thead><tbody>${rows.map((r) =>
+    `<tr><td>${escapeHtml(r.project)}</td>${[r.budget, r.spent, r.committed, r.left].map((v) => `<td>${money(v)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+/* ===== Task breakdown: stacked bars, grouped by status or by priority ===== */
+function renderMix() {
+  const byStatus = state.view.groupBy === "status";
+  const rows = byStatus ? STATUSES : PRIORITIES, parts = byStatus ? PRIORITIES : STATUSES;
+  const tone = byStatus ? PRIORITY_TONE : STATUS_TONE;
+  const rowKey = byStatus ? "status" : "priority", partKey = byStatus ? "priority" : "status";
+  const { project, assignee } = state.filters;
+  const needle = assignee.trim().toLowerCase();
+  // priority and status filters are left out so the chart keeps its context after a click
+  const tasks = state.tasks.filter((t) => (!project || t.project === project) && (!needle || t.assignee.toLowerCase().includes(needle)));
+  const max = Math.max(1, ...rows.map((row) => tasks.filter((t) => t[rowKey] === row).length));
+  const focused = document.activeElement.dataset ? document.activeElement.dataset.seg : null;
+  $("#mix").innerHTML = rows.map((row) => {
+    const inRow = tasks.filter((t) => t[rowKey] === row);
+    const segments = parts.map((part) => {
+      const count = inRow.filter((t) => t[partKey] === part).length;
+      if (!count) return "";
+      const on = state.filters[rowKey] === row && state.filters[partKey] === part;
+      const label = `${row}, ${part}: ${count} ${count === 1 ? "task" : "tasks"}`;
+      return `<button type="button" data-seg="${escapeHtml(row + "|" + part)}" aria-pressed="${on}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"
+        style="width:${(count / max) * 100}%;background:var(${tone[part]})">${count}</button>`;
+    }).join("");
+    return `<div class="bar-row"><span>${escapeHtml(row)}</span><div class="stack">${segments}</div><strong>${inRow.length}</strong></div>`;
+  }).join("");
+  $("#mix-legend").innerHTML = parts.map((part) => `<li><span class="key" style="background:var(${tone[part]})"></span>${escapeHtml(part)}</li>`).join("");
+  document.querySelectorAll("[data-group]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.group === state.view.groupBy)));
+  if (focused) [...document.querySelectorAll("[data-seg]")].find((b) => b.dataset.seg === focused)?.focus({ preventScroll: true });
+}
+
+/* ===== Spend against plan (one axis, cumulative) ===== */
+const BURN_SHAPE = [.07, .13, .21, .28, .37, .45, .52, .61, .70, .79, .90, 1];
+let burnPoints = [], burnIndex = 11;
+
+function renderBurn() {
+  const rows = PROJECTS.map(projectBudget);
+  const budget = rows.reduce((s, r) => s + r.budget, 0), spent = rows.reduce((s, r) => s + r.spent, 0);
+  const now = new Date();
+  burnPoints = BURN_SHAPE.map((f, i) => ({
+    month: new Date(now.getFullYear(), now.getMonth() - 11 + i, 1).toLocaleDateString("en-GB", { month: "short", year: "2-digit" }),
+    actual: spent * f, plan: (budget * (i + 1)) / 12
+  }));
+  const W = Math.max($("#burn").clientWidth, 280), H = 170, L = 56, R = 8, T = 8, B = 20;
+  const top = Math.max(budget, spent) * 1.05;
+  const x = (i) => L + (i / 11) * (W - L - R), y = (v) => T + (1 - v / top) * (H - T - B);
+  const path = (key) => burnPoints.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p[key]).toFixed(1)}`).join("");
+  const grid = [0, .5, 1].map((f) => `<line x1="${L}" x2="${W - R}" y1="${y(budget * f)}" y2="${y(budget * f)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(budget * f) + 4}" text-anchor="end">${money(budget * f)}</text>`).join("");
+  $("#burn").innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" aria-hidden="true">${grid}
+    <path d="${path("plan")}" fill="none" stroke="var(--high)" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="${path("actual")}" fill="none" stroke="var(--cyan)" stroke-width="2"/>
+    <line id="burn-cross" y1="${T}" y2="${H - B}" stroke="var(--ice)" opacity="0"/>
+    <text x="${L}" y="${H - 4}">${burnPoints[0].month}</text><text x="${W - R}" y="${H - 4}" text-anchor="end">${burnPoints[11].month}</text></svg>`;
+}
+
+function readBurn(index) {
+  burnIndex = Math.min(11, Math.max(0, index));
+  const p = burnPoints[burnIndex], cross = $("#burn-cross");
+  const width = cross.ownerSVGElement.viewBox.baseVal.width, px = 56 + (burnIndex / 11) * (width - 64);
+  cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("opacity", ".6");
+  $("#burn-read").textContent = `${p.month}: actual ${money(p.actual)}, plan ${money(p.plan)}`;
+}
+
+function setFilters(changes) {
+  Object.assign(state.filters, changes);
+  Object.entries(changes).forEach(([name, value]) => { $("#filter-form").elements[name].value = value; });
+  renderBoard();
+}
+
+function setupDeck() {
+  $(".deck").addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const { project, group, seg } = button.dataset;
+    if (project) setFilters({ project: state.filters.project === project ? "" : project });
+    if (group) { state.view.groupBy = group; renderMix(); }
+    if (seg) {
+      const [row, part] = seg.split("|");
+      const [status, priority] = state.view.groupBy === "status" ? [row, part] : [part, row];
+      const same = state.filters.status === status && state.filters.priority === priority;
+      setFilters(same ? { status: "", priority: "" } : { status, priority });
+    }
+  });
+  $("#burn").addEventListener("pointermove", (event) => {
+    const box = $("#burn").getBoundingClientRect();
+    readBurn(Math.round(((event.clientX - box.left - 56) / (box.width - 64)) * 11));
+  });
+  $("#burn").addEventListener("keydown", (event) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    readBurn(burnIndex + (event.key === "ArrowLeft" ? -1 : 1));
+  });
+  $("#group-cards").addEventListener("change", (event) => { state.view.groupCards = event.target.checked; renderBoard(); });
+  addEventListener("resize", renderBurn);
+}
+
+function renderGrouped(tasks) {
+  return PRIORITIES.map((priority) => {
+    const group = tasks.filter((t) => t.priority === priority);
+    return group.length ? `<li class="group-head">${priority} (${group.length})</li>${group.map(renderCard).join("")}` : "";
+  }).join("");
 }
 
 /* ===== Initialisation ===== */
@@ -713,9 +870,10 @@ function setupFilters() {
   const form = $("#filter-form");
   fillSelect("#filter-project", PROJECTS, { placeholder: "All projects" });
   fillSelect("#filter-priority", PRIORITIES, { placeholder: "All priorities" });
+  fillSelect("#filter-status", STATUSES, { placeholder: "All statuses" });
 
   const update = () => {
-    ["project", "assignee", "priority"].forEach((name) => { state.filters[name] = form.elements[name].value; });
+    ["project", "assignee", "priority", "status"].forEach((name) => { state.filters[name] = form.elements[name].value; });
     renderBoard();
   };
   form.addEventListener("input", update);
@@ -729,6 +887,7 @@ function init() {
   setupForm();
   setupFilters();
   setupDragAndDrop();
+  setupDeck();
   $("#board").addEventListener("click", handleBoardClick);
   $("#board").addEventListener("keydown", handleBoardKeydown);
   renderBoard();
